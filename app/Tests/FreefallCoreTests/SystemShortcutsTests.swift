@@ -148,3 +148,18 @@ final class MemoryDefaults: UserDefaults {
         #expect(SystemShortcuts.note(controlSpace).contains("switches the keyboard input source"))
     }
 }
+
+/// 中文版：用户在系统设置里改掉聚焦搜索的快捷键后，⌘空格可以作为说话快捷键。
+@Test func commandSpaceIsAllowedOnceSpotlightMovesOff() {
+    let cmdSpace = Shortcut(keyCode: 49, modifiers: [.cmd])
+    defer { ShortcutRules.symbolicHotKeys = { nil } }
+    ShortcutRules.symbolicHotKeys = { nil }
+    #expect(!ShortcutRules.allowed(cmdSpace), "macOS default: Spotlight holds it")
+    ShortcutRules.symbolicHotKeys = { ["64": ["enabled": NSNumber(value: false)]] }
+    #expect(ShortcutRules.allowed(cmdSpace), "Spotlight's shortcut turned off")
+    let moved: [String: Any] = ["enabled": NSNumber(value: true),
+                                "value": ["parameters": [NSNumber(value: 32), NSNumber(value: 49), NSNumber(value: 1_572_864)]]]
+    ShortcutRules.symbolicHotKeys = { ["64": moved] }  // moved to ⌥⌘Space
+    #expect(ShortcutRules.allowed(cmdSpace), "Spotlight moved to other keys")
+}
+

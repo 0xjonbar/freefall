@@ -379,6 +379,7 @@ final class AppState: ObservableObject {
         // self-test settings keep the plain default.
         var talkMoved = false
         if d === UserDefaults.standard {
+            ShortcutRules.symbolicHotKeys = { AppState.symbolicHotKeys }
             let loaded = CompanionSettings.load(from: d, symbolicHotKeys: AppState.symbolicHotKeys,
                                                 keyboardSources: AppState.keyboardSources)
             companion = loaded.settings

@@ -217,13 +217,31 @@ public enum ShortcutRules {
         var combo: String
         var name: String
         var blocking = true
+        /// Its id in `AppleSymbolicHotKeys`, when the user can change it in
+        /// System Settings > Keyboard > Keyboard Shortcuts.
+        var hotKey: String? = nil
+    }
+
+    /// 中文版：读取 macOS 当前的快捷键表（App 启动时设置）。用户在系统设置里改掉或关掉了
+    /// 聚焦搜索等快捷键后，Freefall 就允许使用原来的组合（例如 ⌘空格）。
+    nonisolated(unsafe) public static var symbolicHotKeys: () -> [String: Any]? = { nil }
+
+    /// False when the user turned this system shortcut off or moved it to other keys.
+    static func stillHeld(_ k: Known, _ s: Shortcut) -> Bool {
+        guard let id = k.hotKey, let table = symbolicHotKeys(), let entry = table[id] as? [String: Any] else {
+            return true  // never changed: the macOS default applies
+        }
+        guard (entry["enabled"] as? NSNumber)?.boolValue ?? false else { return false }
+        let parameters = ((entry["value"] as? [String: Any])?["parameters"] as? [NSNumber]) ?? []
+        guard parameters.count >= 3, let key = UInt16(exactly: parameters[1].intValue) else { return true }
+        return Shortcut(keyCode: key, modifiers: Shortcut.modifiers(fromFlags: parameters[2].uint64Value)) == s
     }
 
     /// Common macOS system and app shortcuts (US layout key codes).
     static let known: [Known] = [
-        Known(combo: "cmd+space", name: "Spotlight"),
-        Known(combo: "option+cmd+space", name: "访达搜索"),
-        Known(combo: "表情与符号", name: "Emoji & Symbols"),
+        Known(combo: "cmd+space", name: "聚焦搜索", hotKey: "64"),
+        Known(combo: "option+cmd+space", name: "访达搜索", hotKey: "65"),
+        Known(combo: "control+cmd+space", name: "表情与符号"),
         Known(combo: "cmd+tab", name: "应用切换器"),
         Known(combo: "shift+cmd+tab", name: "应用切换器"),
         Known(combo: "cmd+`", name: "切换窗口"),
@@ -279,7 +297,7 @@ public enum ShortcutRules {
         if strong.isEmpty && !s.isFunctionKey {
             return Conflict(message: "请加上 ⌃、⌥ 或 ⌘，这样正常打字时不会触发。", blocking: true)
         }
-        if let k = table[s] {
+        if let k = table[s], stillHeld(k, s) {
             return Conflict(message: "\(s.display) 被 macOS 用于\(k.name)。", blocking: k.blocking)
         }
         return nil

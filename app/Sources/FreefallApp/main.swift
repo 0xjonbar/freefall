@@ -210,6 +210,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// content grows (an NSWindow grows up from its bottom edge); removed
     /// when the window closes.
     private var panelWatch: [NSObjectProtocol] = []
+    /// 浮动命令框的上边缘（屏幕坐标）。内容变高或变矮时，窗口以上边缘为准
+    /// 向下伸缩，而不是 AppKit 默认的以左下角为准向上伸缩：否则每输入一条
+    /// 任务、每多一步，输入框和标题就会上下乱跳，甚至顶到菜单栏下面。
+    private var panelTop: CGFloat?
+    private var panelSize: CGSize = .zero
 
     /// The floating command box, on `screen` or else the screen the pointer
     /// is on, sized for it and placed inside its visible frame. Freefall is
@@ -241,14 +246,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         p.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         p.setAccessibilityLabel("Freefall 命令框")
         p.setFrameOrigin(CommandBox.floatingOrigin(size: p.frame.size, visibleFrame: screen.visibleFrame))
+        panelTop = p.frame.maxY
+        panelSize = p.frame.size
         stopPanelWatch()
         let center = NotificationCenter.default
         panelWatch = [
-            center.addObserver(forName: NSWindow.didResizeNotification, object: p, queue: .main) { [weak p] _ in
+            center.addObserver(forName: NSWindow.didResizeNotification, object: p, queue: .main) { [weak self, weak p] _ in
                 MainActor.assumeIsolated {
-                    guard let p else { return }
-                    let inside = CommandBox.clamped(p.frame, to: (p.screen ?? screen).visibleFrame)
+                    guard let self, let p else { return }
+                    // Keep the top edge where it was: grow and shrink downwards.
+                    var f = p.frame
+                    if let top = self.panelTop { f.origin.y = top - f.height }
+                    let inside = CommandBox.clamped(f, to: (p.screen ?? screen).visibleFrame)
                     if inside != p.frame { p.setFrame(inside, display: true) }
+                    self.panelTop = inside.maxY
+                    self.panelSize = inside.size
+                }
+            },
+            center.addObserver(forName: NSWindow.didMoveNotification, object: p, queue: .main) { [weak self, weak p] _ in
+                MainActor.assumeIsolated {
+                    // The user dragged it (or it was clamped): that is the new top.
+                    // A move that comes with a size change is AppKit resizing, not the user.
+                    guard let self, let p, p.frame.size == self.panelSize else { return }
+                    self.panelTop = p.frame.maxY
                 }
             },
             center.addObserver(forName: NSWindow.willCloseNotification, object: p, queue: .main) { [weak self] note in

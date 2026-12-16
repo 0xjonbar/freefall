@@ -10,7 +10,8 @@ struct PopoverView: View {
     /// The tallest the box may be on the screen it opens on
     /// (`CommandBox.maxHeight`); nil for previews and `--shot` renders.
     var maximumHeight: CGFloat?
-    @ViewState private var activityHeight: CGFloat = 0
+    /// 弹出框的固定高度（屏幕放不下时取屏幕允许的最大值）。
+    static let fixedHeight: CGFloat = 640
     @FocusState var askFocused: Bool
 
     /// The controller for the popover or the floating window. AppKit places
@@ -46,13 +47,12 @@ struct PopoverView: View {
             }
             mode.padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 12)
             if maximumHeight != nil {
-                // Its natural height until the screen runs out; then only the
-                // answer, the steps and Recent scroll, and the controls stay.
-                ScrollView {
-                    activity.onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { activityHeight = $0 }
-                }
-                .frame(idealHeight: activityHeight, maxHeight: activityHeight)
-                .scrollBounceBehavior(.basedOnSize)
+                // 中文版：固定高度。原来窗口随内容（聆听、思考、步骤、最近）不断变高变矮，
+                // 弹出框边改尺寸边显示，会上下乱跳、区域塌掉，点击也会落空。现在窗口大小不变，
+                // 只有回答、步骤和“最近”在中间滚动。
+                ScrollView { activity }
+                    .frame(maxHeight: .infinity)
+                    .scrollBounceBehavior(.basedOnSize)
             } else {
                 activity
             }
@@ -60,8 +60,7 @@ struct PopoverView: View {
             footer.padding(.horizontal, 14).padding(.vertical, 9)
         }
         .frame(width: 360)
-        .frame(maxHeight: maximumHeight)
-        .fixedSize(horizontal: false, vertical: true)
+        .modifier(BoxHeight(fixed: maximumHeight.map { min($0, Self.fixedHeight) }))
         .background(P.surface.opacity(Theme.Accessibility.reduceTransparency ? 1 : 0))
     }
 
@@ -83,7 +82,7 @@ struct PopoverView: View {
     var statusText: (String, Color) {
         switch state.status {
         case .off: return ("未连接", P.ink3)
-        case .connecting: return ("Connecting", P.hold)
+        case .connecting: return ("正在连接", P.hold)
         case .unreachable: return ("无法访问", P.cutaway)
         case .connected:
             let s = state.menuBarActivity.displayLabel
@@ -372,5 +371,17 @@ struct PopoverView: View {
         let f = DateFormatter()
         f.dateFormat = "EEE"
         return f.string(from: d)
+    }
+}
+
+/// A fixed height when the box is shown on a screen; its natural height in previews and renders.
+private struct BoxHeight: ViewModifier {
+    let fixed: CGFloat?
+    func body(content: Content) -> some View {
+        if let fixed {
+            content.frame(height: fixed)
+        } else {
+            content.fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

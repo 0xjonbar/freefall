@@ -954,8 +954,28 @@ final class AppState: ObservableObject {
     /// Push to talk: hold ⌃Space. In Live mode the mic is already open.
     func startListening() {
         session?.stopSpeaking()  // the talk shortcut silences Freefall at once
-        guard !listening, !live else { return }
+        // 中文版：以前这里遇到问题会悄悄返回，用户只看到“没反应”。现在每种情况都在弹窗里说明原因。
+        if live {
+            showProblem("实时模式开启时，麦克风一直在听，不需要按说话键。要用按住说话，请先关闭实时模式。")
+            return
+        }
+        guard !listening else { return }
         guard disclosureAccepted else { needsDisclosure = true; showDisclosure(); return }
+        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .notDetermined:
+            // 第一次：让 macOS 弹窗询问，允许后自动开始聆听。
+            AVCaptureDevice.requestAccess(for: .audio) { [weak self] granted in
+                DispatchQueue.main.async {
+                    if granted { self?.startListening() } else { self?.showMicrophoneDenied() }
+                }
+            }
+            return
+        case .denied, .restricted:
+            showMicrophoneDenied()
+            return
+        default:
+            break
+        }
         if session == nil || status != .connected { connect() }
         session?.resumeInput()
         mic.onLevel = { [weak self] lv in DispatchQueue.main.async { self?.overlay.model.setMicLevel(lv) } }
@@ -971,7 +991,15 @@ final class AppState: ObservableObject {
             overlay.model.set(state: .listening)
         } catch {
             overlay.model.showError("麦克风不可用")
+            showProblem("麦克风无法打开：\(error.localizedDescription)。请在「设置 > 语音」中检查所选麦克风，或换回“系统默认”。")
         }
+    }
+
+    /// 麦克风权限被拒绝：在弹窗和小助手上都说清楚怎么开。
+    func showMicrophoneDenied() {
+        overlay.model.showError("麦克风不可用")
+        showProblem("Freefall 没有麦克风权限。请打开「系统设置 > 隐私与安全性 > 麦克风」，开启 Freefall，然后退出并重新打开 Freefall。"
+                    + "如果列表里没有 Freefall，请在终端运行 tccutil reset Microphone ai.freefall.app 后重开 Freefall。")
     }
 
     func stopListening() {

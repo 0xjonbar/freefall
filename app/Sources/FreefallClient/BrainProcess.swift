@@ -161,6 +161,12 @@ public final class BrainProcess {
         let token = BrainLaunch.newOwnerToken()
         p.environment = BrainLaunch.childEnvironment(base: baseEnvironment, keys: keys, ownerToken: token)
         let log = logURL
+        // 中文版：重启前把上一次的日志留成 brain.previous.log，大脑崩溃重启后还能看到崩溃原因。
+        let previous = log.deletingLastPathComponent().appendingPathComponent("brain.previous.log")
+        if let size = (try? FileManager.default.attributesOfItem(atPath: log.path))?[.size] as? Int, size > 0 {
+            try? FileManager.default.removeItem(at: previous)
+            try? FileManager.default.moveItem(at: log, to: previous)
+        }
         // Owner-only log (0600): it never holds keys, but it holds what the brain said.
         FileManager.default.createFile(atPath: log.path, contents: nil, attributes: [.posixPermissions: 0o600])
         if let h = try? FileHandle(forWritingTo: log) {

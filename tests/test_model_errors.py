@@ -145,7 +145,7 @@ def test_brain_names_the_model_when_its_call_fails(monkeypatch):
 def test_a_failure_outside_the_model_is_not_blamed_on_it(monkeypatch):
     result = run_failing(monkeypatch, provider_fails=False)
     assert result.status == "error" and result.failed_model == ""
-    assert failure_message(result) == "Task failed: RuntimeError: executor went away"
+    assert failure_message(result) == "任务失败：RuntimeError: executor went away"
 
 
 def test_without_verification_only_for_a_done_claim():

@@ -181,7 +181,7 @@ def failure_message(result) -> str:
         if model:
             text = f"Model call failed ({model})" + (f": {reason}" if reason else "")
         else:
-            text = "Task failed" + (f": {reason}" if reason else "")
+            text = "任务失败" + (f"：{reason}" if reason else "")
     elif result.status == "max_turns":
         unit = "turn" if result.turns == 1 else "turns"
         text = f"Stopped after {result.turns} {unit} without finishing"
@@ -1125,7 +1125,7 @@ class Session:
 
     async def task_crashed(self, t, exc: Exception) -> None:
         """An unexpected exception ended the task: name it instead of a bare "Task failed"."""
-        message = f"Task failed: {error_text(exc)}"[:300]
+        message = f"任务失败：{error_text(exc)}"[:300]
         self.stopped.add(t.id)
         self.tasks.note(message, t.id)
         log(f"task {t.id} failed: {message}")

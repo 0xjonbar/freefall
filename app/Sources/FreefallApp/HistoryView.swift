@@ -117,12 +117,12 @@ struct HistoryView: View {
         let cal = Calendar.current
         let day = cal.isDateInToday(t.started) ? "今天" : cal.isDateInYesterday(t.started) ? "昨天"
             : t.started.formatted(.dateTime.day().month(.abbreviated))
-        var s = "\(day) \(t.started.formatted(date: .omitted, time: .shortened)) · \(t.mode.capitalized) · \(t.steps.count) actions · \(String(format: "%.1f s", t.duration))"
+        var s = "\(day) \(t.started.formatted(date: .omitted, time: .shortened)) · \(InputMode(rawValue: t.mode)?.title ?? t.mode) · \(t.steps.count) 个操作 · \(String(format: "%.1f 秒", t.duration))"
         if waited > 0 { s += String(format: "，其中 %.1f 秒在等你", waited / 1000) }
         return s
     }
 
-    static let clockNames = ["See", "Send", "Think", "Act", "App", "Check"]
+    static let clockNames = ["观察", "发送", "思考", "执行", "应用", "检查"]
     static let clockColors: [Color] = [P.ink3, P.ink3.opacity(0.5), P.canopy, P.canopyHi.opacity(0.6), P.sky, P.sky.opacity(0.45)]
 
     var legend: some View {
@@ -174,7 +174,7 @@ struct HistoryView: View {
                     Text(String(format: "等你 %.1f 秒", waited / 1000)).font(.system(size: 9.5)).foregroundStyle(P.hold)
                 }
             }
-            .help(zip(Self.clockNames, values).map { "\($0) \(Int($1)) ms" }.joined(separator: "  "))
+            .help(zip(Self.clockNames, values).map { "\($0) \(Int($1)) 毫秒" }.joined(separator: "  "))
             Spacer()
             Text(String(format: "%.2f s", s.totalMs / 1000)).font(T.monoStrong.monospacedDigit()).foregroundStyle(P.ink)
                 .fixedSize().frame(width: 58, alignment: .trailing)

@@ -579,7 +579,11 @@ class Session:
                     self.telemetry.event("stt_early", wait_ms=round(early.stats.wait_ms, 1))
             if text is None:
                 # Silence is never transcribed (nor sent to a cloud speech service).
-                text = await make_stt(self.cfg.stt, self.cfg).transcribe(pcm, 24000) if heard_speech(pcm, 24000) else ""
+                heard = heard_speech(pcm, 24000)
+                # 中文版：记录每次按住说话收到多少音频、有没有检测到人声，便于排查“说了没反应”。
+                log(f"push to talk: {len(pcm) / 48000:.1f} s of audio, speech detected: {heard}, stt {self.cfg.stt}")
+                text = await make_stt(self.cfg.stt, self.cfg).transcribe(pcm, 24000) if heard else ""
+            log(f"push to talk: heard {len(clean_transcript(text or ''))} characters")
             # Speech-to-text writes noise as tags ("[BLANK_AUDIO]", "(coughing)"):
             # those are not a request, so nothing is planned for them.
             text = clean_transcript(text)
@@ -687,6 +691,7 @@ class Session:
                     await self.emit("error", code="audio_busy", message="还在转写，请再试一次")
                     return
                 if not self.audio:
+                    log("push to talk: released, but no audio arrived from the app")
                     await self.emit("error", code="audio_empty", message="没有音频：请按住说话键")
                     return
                 # Where a spoken "click" lands: the pointer when the talk keys

@@ -159,6 +159,108 @@ _REPEAT = re.compile(
 )
 
 
+# 中文版：常用中文即时命令。只认完整的短句，翻译成上面的英文说法再走同一套
+# 规则（安全检查、浏览器限定等不变）。更长的句子（"打开设置然后开启深色模式"）
+# 不匹配，照旧交给模型。
+_ZH_POLITE = re.compile(r"^(?:请你?|麻烦你?|帮我|你?给我|freefall[，,\s]*)+", re.I)
+_ZH_TAIL = re.compile(r"(?:吧|啊|呀|一下吧)?[。！!.，,？?\s]*$")
+_ZH_SCROLL = re.compile(r"^(?:向|往)?(上|下)(?:滚动?|滑动?|拉)(?:屏幕|页面)?(一点|一些|一下|一点点)?$")
+_ZH_SCROLL_N = re.compile(r"^(?:向|往)?(上|下)(?:滚动?|滑动?)\s*(\d{1,2})\s*(?:次|下|格)$")
+_ZH_PAGE = re.compile(r"^(?:(?:向|往)?(上|下)翻(?:一)?页|(上|下)一页|(?:向|往)?(上|下)滚(?:动)?一(?:整)?(?:页|屏))$")
+_ZH_EXACT = {
+    "下一个标签": "next tab",
+    "下一个标签页": "next tab",
+    "下个标签页": "next tab",
+    "切换到下一个标签页": "next tab",
+    "上一个标签": "previous tab",
+    "上一个标签页": "previous tab",
+    "上个标签页": "previous tab",
+    "切换到上一个标签页": "previous tab",
+    "放大": "zoom in",
+    "缩小": "zoom out",
+    "查找": "find",
+    "在页面上查找": "find",
+    "在页面中查找": "find",
+    "在这个页面查找": "find",
+    "打开查找": "find",
+    "打开查找栏": "find",
+    "搜索这个页面": "find",
+    "返回": "go back",
+    "后退": "go back",
+    "返回上一页": "go back",
+    "回到上一页": "go back",
+    "前进": "go forward",
+    "前进一页": "go forward",
+    "刷新": "reload",
+    "刷新页面": "reload",
+    "刷新一下": "reload",
+    "刷新这个页面": "reload",
+    "重新加载": "reload",
+    "新标签页": "new tab",
+    "新建标签页": "new tab",
+    "打开新标签页": "new tab",
+    "打开一个新标签页": "new tab",
+    "撤销": "undo",
+    "撤回": "undo",
+    "撤销操作": "undo",
+    "点击": "click",
+    "单击": "click",
+    "点一下": "click",
+    "点这里": "click",
+    "点击这里": "click",
+    "双击": "double click",
+    "右键": "right click",
+    "右击": "right click",
+    "右键点击": "right click",
+    "右键单击": "right click",
+    "再来一次": "again",
+    "再一次": "again",
+    "继续滚": "again",
+    "继续滚动": "again",
+    "再滚一次": "again",
+    "再多一点": "a little more",
+    "再来一点": "a little more",
+    "多一点": "a little more",
+    "再滚一点": "a little more",
+    "再一页": "another page",
+    "再翻一页": "another page",
+    "再来一页": "another page",
+}
+_ZH_OPEN = re.compile(r"^打开\s*(.+)$")
+_ZH_PRESS = re.compile(r"^按(?:下)?\s*([A-Za-z0-9+\- ]+)$")
+_ZH_TYPE = re.compile(r"^(?:输入|打字|键入)\s*[“\"「『](.+)[”\"」』]$")
+_HAN = re.compile(r"[\u4e00-\u9fff]")
+
+
+def from_chinese(text: str) -> str | None:
+    """The English instant phrase a short Chinese command stands for, or None."""
+    if not isinstance(text, str) or not _HAN.search(text):
+        return None
+    t = _ZH_TAIL.sub("", _ZH_POLITE.sub("", text.strip())).strip()
+    if not t:
+        return None
+    if t in _ZH_EXACT:
+        return _ZH_EXACT[t]
+    if m := _ZH_SCROLL.match(t):
+        way = "up" if m[1] == "上" else "down"
+        return f"scroll {way} a little" if m[2] in ("一点", "一些", "一点点") else f"scroll {way}"
+    if m := _ZH_SCROLL_N.match(t):
+        return f"scroll {'up' if m[1] == '上' else 'down'} {m[2]}"
+    if m := _ZH_PAGE.match(t):
+        way = m[1] or m[2] or m[3]
+        return f"page {'up' if way == '上' else 'down'}"
+    if m := _ZH_TYPE.match(t):
+        return f'type "{m[1]}"'
+    if m := _ZH_PRESS.match(t):
+        return f"press {m[1].strip()}"
+    if m := _ZH_OPEN.match(t):
+        name = m[1].strip()
+        # 只认一个名字（"打开微信"、"打开 Safari"），不认任务（"打开邮件并回复"）
+        if name and len(name) <= MAX_OPEN_CHARS and not re.search(r"[，,。；;并然后再和跟给把]", name):
+            return f"open {name}"
+    return None
+
+
 class InstantError(ValueError):
     """A matched command that cannot run here; the message is for the user."""
 
@@ -204,6 +306,8 @@ def match(
     """
     if not isinstance(text, str) or "\n" in text.strip() or len(text) > MAX_TYPE_CHARS + 16:
         return None
+    if (zh := from_chinese(text)) is not None:
+        text = zh
     # Do this before stripping sentence punctuation: a final dot or ! may
     # belong to the address. Keep multi-part requests on the planner path.
     request = _POLITE.sub("", text.strip())

@@ -82,12 +82,12 @@ struct PopoverView: View {
 
     var statusText: (String, Color) {
         switch state.status {
-        case .off: return ("Not connected", P.ink3)
+        case .off: return ("未连接", P.ink3)
         case .connecting: return ("Connecting", P.hold)
-        case .unreachable: return ("Not reachable", P.cutaway)
+        case .unreachable: return ("无法访问", P.cutaway)
         case .connected:
             let s = state.menuBarActivity.displayLabel
-            return s == .idle ? ("Ready", P.landed) : (s.word, s.dot)
+            return s == .idle ? ("就绪", P.landed) : (s.word, s.dot)
         }
     }
 
@@ -103,7 +103,7 @@ struct PopoverView: View {
             Text(note).font(T.callout).foregroundStyle(P.ink2).fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
             Spacer(minLength: 0)
-            if failed { Button("Retry") { state.connect() }.buttonStyle(LinkButton()) }
+            if failed { Button("重试") { state.connect() }.buttonStyle(LinkButton()) }
         }
         .accessibilityElement(children: .combine)
     }
@@ -121,7 +121,7 @@ struct PopoverView: View {
             HStack(spacing: 10) {
                 Button(offer.title) { if !state.acceptModelOffer() { openSettings() } }.buttonStyle(PrimaryButton())
                 if offer.provider != nil {
-                    Button("Other models") { openSettings() }.buttonStyle(LinkButton())
+                    Button("其他模型") { openSettings() }.buttonStyle(LinkButton())
                 }
             }
         }
@@ -156,7 +156,7 @@ struct PopoverView: View {
                 Image(systemName: "gearshape").font(.system(size: 13)).foregroundStyle(P.ink2).frame(width: 24, height: 24)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Settings")
+            .accessibilityLabel("设置")
         }
     }
 
@@ -172,9 +172,9 @@ struct PopoverView: View {
                 .frame(width: 28, height: 28)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(state.listening ? "Stop listening" : "Talk")
-            .help("Talk: hold \(state.companion.talk.display)")
-            TextField("Ask Freefall to do something", text: $state.draft)
+            .accessibilityLabel(state.listening ? "停止聆听" : "说话")
+            .help("说话：按住 \(state.companion.talk.display)")
+            TextField("让 Freefall 做点什么", text: $state.draft)
                 .textFieldStyle(.plain)
                 .font(T.body)
                 .foregroundStyle(P.ink)
@@ -192,15 +192,15 @@ struct PopoverView: View {
     /// shortcut that already existed), plus the instant commands.
     var talkHint: some View {
         HStack(spacing: 6) {
-            Text("Hold").font(T.caption).foregroundStyle(P.ink2)
+            Text("按住").font(T.caption).foregroundStyle(P.ink2)
             Keycap(text: state.companion.talk.display)
-            Text("to talk from any app").font(T.caption).foregroundStyle(P.ink2)
+            Text("即可在任何应用中说话").font(T.caption).foregroundStyle(P.ink2)
             Spacer(minLength: 4)
-            Text("Instant: \u{201C}scroll down\u{201D}").font(T.caption).foregroundStyle(P.ink3).lineLimit(1)
-                .help("Instant commands need no model: " + Freefall.instantExamples.joined(separator: ", "))
+            Text("即时命令：“向下滚动”").font(T.caption).foregroundStyle(P.ink3).lineLimit(1)
+                .help("即时命令无需模型：" + Freefall.instantExamples.joined(separator: ", "))
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Talk shortcut: hold \(state.companion.talk.words), from any app")
+        .accessibilityLabel("说话快捷键：按住 \(state.companion.talk.words)，任何应用中都可用")
     }
 
     /// Under the talk hint: the shortcut was changed for this Mac, or the
@@ -211,9 +211,9 @@ struct PopoverView: View {
             Text(note).font(T.caption).foregroundStyle(P.ink2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if dismissable {
-                Button("OK") { state.talkMovedNote = nil }.buttonStyle(LinkButton())
+                Button("好") { state.talkMovedNote = nil }.buttonStyle(LinkButton())
             } else {
-                Button("Change") { openSettings() }.buttonStyle(LinkButton())
+                Button("修改") { openSettings() }.buttonStyle(LinkButton())
             }
         }
     }
@@ -224,8 +224,8 @@ struct PopoverView: View {
             Image(systemName: "arrow.down.circle").font(.system(size: 10)).foregroundStyle(P.sky)
             Text(note).font(T.caption).foregroundStyle(P.ink2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Button("Download…") { state.openUpdate() }.buttonStyle(LinkButton())
-            Button("Later") { state.updateNote = nil }.buttonStyle(LinkButton())
+            Button("下载…") { state.openUpdate() }.buttonStyle(LinkButton())
+            Button("稍后") { state.updateNote = nil }.buttonStyle(LinkButton())
         }
         .accessibilityElement(children: .contain)
     }
@@ -235,14 +235,14 @@ struct PopoverView: View {
         HStack(spacing: 8) {
             Circle().fill(state.live ? P.canopy : P.ink3).frame(width: 6, height: 6)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Live").font(T.label).foregroundStyle(P.ink)
-                Text(state.live ? (state.liveDetail ?? "Listening and watching") : "Talk while it watches and acts")
+                Text("实时").font(T.label).foregroundStyle(P.ink)
+                Text(state.live ? (state.liveDetail ?? "正在聆听和观察") : "在它观察和操作时说话")
                     .font(T.caption).foregroundStyle(P.ink2).lineLimit(1)
             }
             Spacer()
             Toggle("", isOn: Binding(get: { state.live }, set: { state.setLive($0) }))
                 .toggleStyle(.switch).controlSize(.small).labelsHidden()
-                .accessibilityLabel("Live mode")
+                .accessibilityLabel("实时模式")
         }
     }
 
@@ -251,7 +251,7 @@ struct PopoverView: View {
             liveToggle.padding(.bottom, 3)
             ModeSegments(mode: $state.mode, driveAllowed: state.driveConsent)
             Text(BrainLaunch.provider(named: state.provider).scripted && state.mode != .guide
-                 ? "The Demo model always runs as a dry run (or Guide): it plans and clicks nothing."
+                 ? "演示模型总是以演练（或指引）方式运行：只规划，不点击任何东西。"
                  : state.mode.note).font(T.callout).foregroundStyle(P.ink2)
                 .animation(Theme.Motion.snappy, value: state.mode)
         }
@@ -260,15 +260,15 @@ struct PopoverView: View {
     /// The latest answer in words: copy it, or type it into the field you were in.
     func answerCard(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(text: state.answerIsProblem ? "What happened" : "Answer",
-                          trailing: AnyView(Button("Dismiss") { state.answer = nil }.buttonStyle(LinkButton())))
+            SectionHeader(text: state.answerIsProblem ? "发生了什么" : "Answer",
+                          trailing: AnyView(Button("关闭") { state.answer = nil }.buttonStyle(LinkButton())))
             Text(text).font(T.body).foregroundStyle(P.ink).lineLimit(6).textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
-                Button("Copy") { state.copyAnswer() }.buttonStyle(SecondaryButton())
+                Button("复制") { state.copyAnswer() }.buttonStyle(SecondaryButton())
                 if !state.answerIsProblem {  // an error is for reading, never for typing into an app
-                    Button("Insert") { state.insertAnswer() }.buttonStyle(SecondaryButton())
-                        .help("Types the answer into the field you were in, through the safety checks, in the current mode.")
+                    Button("插入") { state.insertAnswer() }.buttonStyle(SecondaryButton())
+                        .help("在当前模式下，经过安全检查后，把回答输入到你刚才所在的输入框中。")
                 }
                 Spacer()
                 if let note = state.answerNote { Text(note).font(T.caption).foregroundStyle(P.ink2) }
@@ -290,14 +290,14 @@ struct PopoverView: View {
                         Button { state.stop() } label: {
                             HStack(spacing: 4) {
                                 RoundedRectangle(cornerRadius: 1.5).fill(P.cutaway).frame(width: 7, height: 7)
-                                Text("Stop").font(T.label).foregroundStyle(P.ink)
+                                Text("停止").font(T.label).foregroundStyle(P.ink)
                             }
                             .padding(.horizontal, 7).frame(height: 22)
                             .background(Capsule().fill(P.surface))
                             .overlay(Capsule().stroke(P.hairlineStrong, lineWidth: 0.5))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Stop task")
+                        .accessibilityLabel("停止任务")
                     }
                     .padding(.bottom, 8)
                     ZStack(alignment: .topLeading) {
@@ -324,7 +324,7 @@ struct PopoverView: View {
                 .foregroundStyle(s.status == .todo ? P.ink3 : P.ink).lineLimit(1)
             Spacer()
             if s.status == .waiting {
-                Text("in \(state.countdown) s").font(T.mono).foregroundStyle(P.hold)
+                Text("\(state.countdown) 秒后").font(T.mono).foregroundStyle(P.hold)
             } else if s.totalMs > 0 {
                 Text(String(format: "%.1f s", s.totalMs / 1000)).font(T.mono.monospacedDigit()).foregroundStyle(P.ink3)
             }
@@ -336,9 +336,9 @@ struct PopoverView: View {
 
     var recent: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SectionHeader(text: "Recent", trailing: AnyView(Button("See all", action: openHistory).buttonStyle(LinkButton())))
+            SectionHeader(text: "Recent", trailing: AnyView(Button("查看全部", action: openHistory).buttonStyle(LinkButton())))
             if state.recent.isEmpty {
-                Text("Nothing yet. Ask for something above.").font(T.callout).foregroundStyle(P.ink2).frame(height: 26)
+                Text("还没有内容。在上方提出一个请求吧。").font(T.callout).foregroundStyle(P.ink2).frame(height: 26)
             }
             ForEach(state.recent) { t in
                 HStack(spacing: 8) {
@@ -356,10 +356,10 @@ struct PopoverView: View {
 
     var footer: some View {
         HStack(spacing: 14) {
-            Button("History", action: openHistory).buttonStyle(LinkButton())
-            Button("Settings", action: openSettings).buttonStyle(LinkButton())
+            Button("历史记录", action: openHistory).buttonStyle(LinkButton())
+            Button("设置", action: openSettings).buttonStyle(LinkButton())
             Spacer()
-            Button("Quit") { NSApp.terminate(nil) }.buttonStyle(LinkButton())
+            Button("退出") { NSApp.terminate(nil) }.buttonStyle(LinkButton())
         }
     }
 
@@ -367,8 +367,8 @@ struct PopoverView: View {
 
     func ago(_ d: Date) -> String {
         let s = Date().timeIntervalSince(d)
-        if s < 3600 { return "\(max(1, Int(s / 60))) m" }
-        if s < 86400 { return "\(Int(s / 3600)) h" }
+        if s < 3600 { return "\(max(1, Int(s / 60))) 分" }
+        if s < 86400 { return "\(Int(s / 3600)) 时" }
         let f = DateFormatter()
         f.dateFormat = "EEE"
         return f.string(from: d)

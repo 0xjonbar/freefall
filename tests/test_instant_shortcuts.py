@@ -147,7 +147,7 @@ def test_a_denied_shortcut_posts_nothing(monkeypatch):
             await send(ws, "input.text.append", text="undo")
             assert (await until(ws, "computer.safety.finished"))["outcome"] == "block"
             err = await until(ws, "error", code="instant")
-            assert "did not run" in err["message"]
+            assert "没有执行" in err["message"]
             await asyncio.wait_for(s.job, 1)
             assert not s.acted
 

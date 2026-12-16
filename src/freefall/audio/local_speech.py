@@ -167,7 +167,7 @@ MODELS = {
         "quantized",
     ),
 }
-DEFAULT = "parakeet:v3"
+DEFAULT = "whisper:turbo"  # 中文版：Parakeet 不支持中文
 
 
 def is_local(spec: str) -> bool:

@@ -584,7 +584,7 @@ class Session:
             # those are not a request, so nothing is planned for them.
             text = clean_transcript(text)
             if not text:
-                await self.emit("error", code="audio", message="No speech heard")
+                await self.emit("error", code="audio", message="没有听到说话")
                 return
             failure = "Speech recognized. Task did not start."
             if is_stop(text):
@@ -613,7 +613,7 @@ class Session:
                 f"{exc.limit_s:.0f} s at a time. Nothing was sent. Say it in shorter parts, or type it.",
             )
         except LocalSpeechError as exc:
-            await self.audio_error(_fit(str(exc), "Speech model not ready. See Settings."), exc.detail)
+            await self.audio_error(_fit(str(exc), "语音模型尚未就绪，请查看设置。"), exc.detail)
         except MissingKey as exc:
             # Speech was recognized; the model has no key. Same code and words
             # as a typed request, so the app can send the user to Settings.
@@ -684,10 +684,10 @@ class Session:
                 # second utterance can end while the first is transcribing.
                 if self.transcription and not self.transcription.done():
                     self.drop_audio()  # never prepend it to the next utterance
-                    await self.emit("error", code="audio_busy", message="Still transcribing, try again")
+                    await self.emit("error", code="audio_busy", message="还在转写，请再试一次")
                     return
                 if not self.audio:
-                    await self.emit("error", code="audio_empty", message="No audio: hold the talk keys")
+                    await self.emit("error", code="audio_empty", message="没有音频：请按住说话键")
                     return
                 # Where a spoken "click" lands: the pointer when the talk keys
                 # were released (instant commands).
@@ -1196,7 +1196,7 @@ class Session:
                     )
                 )
                 why = self.INSTANT_ERRORS.get(why.split(":")[0], why)
-                await self.emit("error", code="instant", message=f"“{t.title[:80]}” did not run: {why}"[:300])
+                await self.emit("error", code="instant", message=f"“{t.title[:80]}”没有执行：{why}"[:300])
             else:
                 status = "done"
         except AgentActing as exc:
@@ -1411,9 +1411,7 @@ class Session:
         # so the client's last state must say the shared app is frontmost
         # (the client checks again right before typing).
         if self.target_app and self.mode == "drive" and self.state.get("frontmost_app") != self.target_app:
-            await self.emit(
-                "error", code="insert", message="Private mode inserts only into the shared app; switch to it first"
-            )
+            await self.emit("error", code="insert", message="隐私模式只会插入到共享的应用中，请先切换到该应用")
             return None
 
         async def run():
@@ -1430,7 +1428,7 @@ class Session:
                 if not (result and result[-1].endswith(" (ok)")):
                     # Denied, blocked, refused (Guide mode), stopped or failed:
                     # the app replaces its "Inserting" note.
-                    await self.emit("error", code="insert", message="Insert did not run")
+                    await self.emit("error", code="insert", message="插入未执行")
                 await self.label("Listening")
 
         self.job = asyncio.create_task(run())

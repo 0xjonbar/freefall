@@ -248,7 +248,7 @@ public enum DrawWords {
         case .step: what = "Showed step \(d.step ?? 1)"
         case .label, .text: what = "Labelled"
         case .card: what = "Showed a note"
-        case .erase: return "Erased a drawing"
+        case .erase: return "擦除了一个绘制内容"
         case .answer: return "Answered"
         }
         guard let t = d.text, !t.isEmpty, d.shape != .card else { return what }

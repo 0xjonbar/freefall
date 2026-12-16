@@ -80,8 +80,8 @@ import Testing
     }
 
     @Test func parsesOtherStatuses() {
-        let up = Data(#"{"status":"up_to_date","message":"Freefall is up to date."}"#.utf8)
-        #expect(UpdateCheck.parse(up, current: "0.2.0") == .upToDate("Freefall is up to date."))
+        let up = Data(#"{"status":"up_to_date","message":"Freefall 已是最新版本。"}"#.utf8)
+        #expect(UpdateCheck.parse(up, current: "0.2.0") == .upToDate("Freefall 已是最新版本。"))
         let err = Data(#"{"status":"error","error":"The update is not signed by Freefall's update key, so it was refused."}"#.utf8)
         #expect(UpdateCheck.parse(err, current: "0.2.0")
             == .failed("The update is not signed by Freefall's update key, so it was refused.", releases: nil))

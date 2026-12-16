@@ -1361,7 +1361,7 @@ def build_parser() -> argparse.ArgumentParser:
     speech.add_argument(
         "model",
         nargs="?",
-        default="parakeet:v3",
+        default="whisper:turbo",
         choices=["parakeet:v3", "canary:180m-flash", "whisper:small", "whisper:turbo"],
     )
     speech.set_defaults(func=cmd_speech_model)

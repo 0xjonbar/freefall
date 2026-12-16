@@ -112,6 +112,16 @@ public final class MemoryStore {
         where lower.hasPrefix(p) {
             return t
         }
+        // 中文版："记住我用 Arc"、"我喜欢深色模式"、"以后总是用中文回复"。
+        for p in ["记住：", "记住:", "请记住", "记住"] where t.hasPrefix(p) {
+            let rest = String(t.dropFirst(p.count)).trimmingCharacters(in: .whitespaces)
+            return rest.isEmpty ? nil : rest
+        }
+        for p in ["我更喜欢", "我喜欢", "我习惯", "我总是", "我从不", "我从来不", "我用", "我使用", "叫我", "我的名字是", "我叫",
+                  "总是", "永远不要", "不要总是", "以后总是", "以后都"]
+        where t.hasPrefix(p) {
+            return t
+        }
         return nil
     }
 
@@ -119,7 +129,7 @@ public final class MemoryStore {
     static func clean(_ text: String) -> String? {
         let words = text.split(whereSeparator: \.isWhitespace).map(String.init).filter { !looksSecret($0) }
         let lower = text.lowercased()
-        if ["password", "passcode", "api key", "secret", "token"].contains(where: lower.contains) { return nil }
+        if ["password", "passcode", "api key", "secret", "token", "密码", "密碼", "密钥", "口令", "验证码"].contains(where: lower.contains) { return nil }
         let t = words.joined(separator: " ")
         guard !t.isEmpty else { return nil }
         return String(t.prefix(maxEntryChars))

@@ -77,18 +77,18 @@ func spoken(_ step: OnboardingStep, _ state: AppState) async -> [OBAccessibility
 
 /// What each screen must give VoiceOver, controls and text.
 let expectedLabels: [OnboardingStep: [String]] = [
-    .agent: ["Step 1 of 3: Agent", "Pick your agent", "Signed in on this Mac", "Use ChatGPT", "Check again",
-             "Configure manually", "Just looking? Use the Demo model", "Skip", "Continue"],
-    .share: ["Step 1 of 3: Agent, what is sent", "What is sent, and to whom", "Freefall sends your screen",
-             "Share: Whole screen", "Share: Private mode: one app", "Back", "I understand"],
-    .permissions: ["Step 2 of 3: Permissions", "Let Freefall see, hear and act", "Accessibility: ", "Screen Recording: ",
+    .agent: ["Step 1 of 3: Agent", "选择你的智能体", "已在这台 Mac 上登录", "使用 ChatGPT", "重新检查",
+             "手动配置", "只是看看？使用演示模型", "Skip", "Continue"],
+    .share: ["Step 1 of 3: Agent, what is sent", "发送什么，发给谁", "Freefall sends your screen",
+             "Share: Whole screen", "Share: Private mode: one app", "Back", "我已了解"],
+    .permissions: ["Step 2 of 3: Permissions", "允许 Freefall 看、听和操作", "Accessibility: ", "Screen Recording: ",
                    "Microphone: ", "Back", "Continue"],
-    .voice: ["Step 3 of 3: Voice", "Talk to it", "to talk, in any app", "Speech to text", "Download Parakeet v3",
-             "Cloud speech to text", "Also speak replies", "Reply voice: On this Mac", "Reply voice: OpenAI",
-             "Play a test reply", "Skip", "Continue"],
-    .practice: ["Practice, optional", "Try it safely", "Show me", "Practice: ", "on your screen", "Mode: Background",
+    .voice: ["Step 3 of 3: Voice", "和它对话", "to talk, in any app", "语音转文字", "Download Parakeet v3",
+             "Cloud speech to text", "同时朗读回答", "Reply voice: On this Mac", "Reply voice: OpenAI",
+             "播放测试回答", "Skip", "Continue"],
+    .practice: ["练习（可选）", "安全地试一试", "Show me", "Practice: ", "on your screen", "Mode: Background",
                 "Mode: Guide", "Press Escape twice to stop everything", "asks first", "to open Freefall from any app",
-                "Open Freefall at login", "Remember my recent tasks", "Back", "Done"],
+                "登录时打开 Freefall", "记住我最近的任务", "Back", "Done"],
 ]
 
 @MainActor
@@ -129,18 +129,18 @@ let expectedLabels: [OnboardingStep: [String]] = [
 @Test func theAgentPageOffersSignedInAccountsBeforeManualSetup() async {
     let state = onboardingState()
     var labels = await spoken(.agent, state).map(\.label)
-    #expect(labels.contains("Use ChatGPT") && labels.contains("Configure manually"))
+    #expect(labels.contains("使用 ChatGPT") && labels.contains("手动配置"))
     // Folded while an account is signed in and no key is saved: no key field yet.
     #expect(!labels.contains("OpenAI API key"))
     // Nothing signed in: the manual setup is open, with the checked key field.
     state.agentAccounts = [.codex: .signedOut, .claude: .missing, .antigravity: .timedOut]
     labels = await spoken(.agent, state).map(\.label)
-    #expect(!labels.contains("Use ChatGPT"))
-    #expect(labels.contains("No signed-in agent found on this Mac. Set one up below."))
-    #expect(labels.contains("OpenAI API key") && labels.contains("Check and save key"))
+    #expect(!labels.contains("使用 ChatGPT"))
+    #expect(labels.contains("在这台 Mac 上没有找到已登录的智能体，请在下方设置一个。"))
+    #expect(labels.contains("OpenAI API key") && labels.contains("检查并保存密钥"))
     // A Claude sign-in leads to an Anthropic key, never to the Claude plan.
     state.agentAccounts = [.codex: .missing, .claude: .signedIn, .antigravity: .missing]
     labels = await spoken(.agent, state).map(\.label)
-    #expect(labels.contains("Add Anthropic key"))
+    #expect(labels.contains("添加 Anthropic 密钥"))
     #expect(!labels.contains { $0.hasPrefix("Use Claude") })
 }

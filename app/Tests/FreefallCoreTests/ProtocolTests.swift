@@ -50,7 +50,7 @@ import Testing
     }
 
     @Test func labelKnownValues() {
-        #expect(LabelUpdated(label: "Waiting for you").known == .waiting)
+        #expect(LabelUpdated(label: "等待你的确认").known == .waiting)
         #expect(LabelUpdated(label: "Something new").known == .working)
     }
 

@@ -54,7 +54,7 @@ import Testing
             #expect(!s.acceptsTakeover)
             s.handle(Envelope(type: EventType.labelUpdated, ts: 0, data: ["label": "Thinking"]))
             #expect(s.acceptsTakeover == (mode == .dryRun || mode == .drive))
-            s.handle(Envelope(type: EventType.labelUpdated, ts: 1, data: ["label": "Waiting for you"]))
+            s.handle(Envelope(type: EventType.labelUpdated, ts: 1, data: ["label": "等待你的确认"]))
             #expect(!s.acceptsTakeover)
             s.handle(Envelope(type: EventType.labelUpdated, ts: 2, data: ["label": "Listening"]))
             #expect(!s.acceptsTakeover)

@@ -201,7 +201,7 @@ def test_no_speech_empty_busy_and_too_long_fit(monkeypatch):
             messages.append((await until(ws, "error", code="audio"))["message"])
 
     asyncio.run(run())
-    assert messages[0] == "No speech heard"
+    assert messages[0] == "没有听到说话"
     assert messages[2] == "Over 120 s. Say it in parts."
     assert all(0 < len(m) <= LIMIT for m in messages), messages
-    assert len("Still transcribing, try again") <= LIMIT  # audio_busy (test_issue264_ptt)
+    assert len("还在转写，请再试一次") <= LIMIT  # audio_busy (test_issue264_ptt)

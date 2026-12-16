@@ -2,7 +2,7 @@ import Foundation
 
 extension LocalSpeechModel {
     /// The model onboarding suggests (local_speech.DEFAULT in the brain).
-    public static let defaultID = "parakeet:v3"
+    public static let defaultID = "whisper:turbo"  // 中文版：Parakeet 不支持中文
     public var isDefault: Bool { id == Self.defaultID }
 }
 
@@ -57,7 +57,7 @@ public struct SpeechInstall: Equatable, Sendable {
         case .ready?: return id
         case .failed?: return nil
         default:
-            states[id] = .failed("The download stopped. Try again.")
+            states[id] = .failed("下载中断了，请重试。")
             return nil
         }
     }

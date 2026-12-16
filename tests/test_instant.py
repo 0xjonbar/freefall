@@ -414,7 +414,7 @@ def test_instant_runs_through_gate_and_mode(monkeypatch):
             await send(ws, "input.text.append", text='type "sudo rm -rf ~"')
             assert (await until(ws, "computer.safety.finished"))["outcome"] == "block"
             err = await until(ws, "error", code="instant")
-            assert "did not run" in err["message"]
+            assert "没有执行" in err["message"]
             await asyncio.wait_for(s.job, 1)
             assert not any(v == "type" for _, v, _ in s.acted)
 

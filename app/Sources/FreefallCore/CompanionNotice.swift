@@ -44,36 +44,36 @@ public struct CompanionNotice: Equatable, Sendable {
         let short: String
         switch code {
         case "timeout":
-            short = "Took too long, so I stopped"
+            short = "耗时太久，我已停止"
         case "stuck":
-            short = "Stuck on the same step, so I stopped"
+            short = "卡在同一步上，我已停止"
         case "max_turns":
-            short = "Ran out of steps before finishing"
+            short = "步数用完了，还没完成"
         case "unverified":
-            short = "Done, but I could not confirm it"
+            short = "完成了，但我无法确认结果"
         case "instant":
-            short = "That command did not run"
+            short = "那条命令没有执行"
         case "insert":
-            short = "Insert did not run"
+            short = "插入未执行"
         case "agent_acting":
-            short = "Another agent is acting"
+            short = "另一个智能体正在操作"
         case "acting_lock":
-            short = "Cannot create the acting lock"
+            short = "无法创建操作锁"
         case "audio", "audio_busy", "audio_empty":
-            short = "I could not hear that"
+            short = "我没有听清"
         case "capture_start":
-            short = "Screen capture stopped"
+            short = "屏幕捕获已停止"
         default:
             if lower.contains("401") || lower.contains("403") || lower.contains("api key") || lower.contains("unauthorized") {
-                short = "The model refused the key"
+                short = "模型拒绝了这个密钥"
             } else if lower.contains("429") || lower.contains("quota") || lower.contains("rate limit") {
-                short = "The model is busy or out of quota"
+                short = "模型繁忙或额度已用完"
             } else if lower.contains("timed out") || lower.contains("took longer") || lower.contains("timeout") {
-                short = "The model took too long"
+                short = "模型响应太慢"
             } else if lower.contains("connect") || lower.contains("network") || lower.contains("offline") {
-                short = "Could not reach the model"
+                short = "无法连接到模型"
             } else {
-                short = "That did not work"
+                short = "没有成功"
             }
         }
         return CompanionNotice(short: short, full: msg.isEmpty ? short : msg)
@@ -85,23 +85,23 @@ public struct CompanionNotice: Equatable, Sendable {
     public static func reconnecting(reason: String, attempt: Int, of total: Int) -> CompanionNotice {
         let why = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         return CompanionNotice(
-            short: "Lost the brain. Reconnecting",
-            full: "Freefall lost its connection to the brain" + (why.isEmpty ? "" : " (\(why))")
-                + ". It is reconnecting by itself (try \(attempt) of \(total)). Nothing runs until it is back.")
+            short: "与大脑断开连接，正在重连",
+            full: "Freefall 与大脑的连接断开了" + (why.isEmpty ? "" : "（\(why)）")
+                + "。正在自动重连（第 \(attempt)/\(total) 次），恢复之前不会执行任何操作。")
     }
 
     /// Back after a lost connection.
     public static let reconnected = CompanionNotice(
-        short: "Back online",
-        full: "Freefall is connected to the brain again. A task that was running when the connection dropped was stopped; ask again to run it.")
+        short: "已恢复连接",
+        full: "Freefall 已重新连接到大脑。连接中断时正在运行的任务已被停止；请重新提出请求来运行它。")
 
     /// Every try failed: the user decides what next.
     public static func gaveUp(reason: String, tries: Int) -> CompanionNotice {
         let why = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         return CompanionNotice(
-            short: "Can't reach the brain",
-            full: "Freefall could not reach the brain after \(tries) tries" + (why.isEmpty ? "" : " (\(why))")
-                + ". Check Settings > Brain, or ask again to try once more.")
+            short: "无法连接到大脑",
+            full: "Freefall 尝试 \(tries) 次后仍无法连接到大脑" + (why.isEmpty ? "" : "（\(why)）")
+                + "。请检查「设置 > 大脑」，或重新提出请求再试一次。")
     }
 }
 

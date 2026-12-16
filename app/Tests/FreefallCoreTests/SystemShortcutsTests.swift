@@ -24,7 +24,7 @@ final class MemoryDefaults: UserDefaults {
     let layouts: [[String: Any]] = [
         ["InputSourceKind": "Keyboard Layout", "KeyboardLayout Name": "U.S."],
         ["InputSourceKind": "Keyboard Layout", "KeyboardLayout Name": "Arabic"],
-        ["InputSourceKind": "Non Keyboard Input Method", "Bundle ID": "com.apple.CharacterPaletteIM"],
+        ["InputSourceKind": "非键盘输入法", "Bundle ID": "com.apple.CharacterPaletteIM"],
     ]
 
     func hotKey(enabled: Bool, key: Int, flags: Int) -> [String: Any] {

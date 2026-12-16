@@ -101,7 +101,7 @@ import Testing
         #expect(UpdateInstall.trust(running: tampered, candidate: adhoc, manifestTeamID: nil) == .refuse(UpdateInstall.runningBroken))
         #expect(UpdateInstall.trust(running: tampered, candidate: team, manifestTeamID: "ABCDE12345")
             == .refuse(UpdateInstall.runningBroken))
-        #expect(UpdateInstall.runningBroken == "Your installed Freefall's signature does not verify; reinstall from the releases page.")
+        #expect(UpdateInstall.runningBroken == "你已安装的 Freefall 签名验证失败，请从发布页面重新安装。")
     }
 
     // MARK: swap and rollback

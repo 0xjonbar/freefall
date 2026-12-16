@@ -79,7 +79,7 @@ import Testing
 
     @Test func talkAndStopMustDiffer() {
         let k = Shortcut("option+cmd+k")!
-        #expect(ShortcutRules.conflict(k, other: k)?.message == "Talk and stop need different shortcuts.")
+        #expect(ShortcutRules.conflict(k, other: k)?.message == "说话和停止需要使用不同的快捷键。")
         #expect(ShortcutRules.allowed(k, other: Shortcut.defaultTalk))
     }
 
@@ -129,7 +129,7 @@ import Testing
         #expect(MicrophoneChoice.resolve(uid: nil, in: devices) == nil)
         #expect(MicrophoneChoice.resolve(uid: "USB-1", in: devices)?.id == 77)
         #expect(MicrophoneChoice.resolve(uid: "gone", in: devices) == nil)
-        #expect(MicrophoneChoice.label(uid: nil, in: devices) == "System default")
+        #expect(MicrophoneChoice.label(uid: nil, in: devices) == "系统默认")
         #expect(MicrophoneChoice.label(uid: "USB-1", in: devices) == "Studio Mic")
         #expect(MicrophoneChoice.label(uid: "gone", in: devices).contains("system default"))
     }
@@ -226,5 +226,8 @@ import Testing
         #expect(MemoryStore.statedPreference(in: "I prefer dark mode") == "I prefer dark mode")
         #expect(MemoryStore.statedPreference(in: "Always reply in French") == "Always reply in French")
         #expect(MemoryStore.statedPreference(in: "open Safari") == nil)
+        #expect(MemoryStore.statedPreference(in: "记住我的团队是平台组") == "我的团队是平台组")
+        #expect(MemoryStore.statedPreference(in: "我喜欢深色模式") == "我喜欢深色模式")
+        #expect(MemoryStore.statedPreference(in: "打开 Safari") == nil)
     }
 }

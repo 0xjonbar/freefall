@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import FreefallCore
 
-/// "Signed in on this Mac" with fake CLIs in a throwaway home folder. No real
+/// "已在这台 Mac 上登录" with fake CLIs in a throwaway home folder. No real
 /// codex, claude or agy is ever run: only executables under that folder are trusted.
 @Suite struct AgentAccountsTests {
     let root: String

@@ -544,7 +544,7 @@ import Testing
         for owner in [nil, ""] as [String?] {
             let msg = Executor.offTarget(app: "FixtureApp", blocker: StackedWindow(x: 0, y: 0, w: 1, h: 1, isTarget: false, owner: owner))
             #expect(msg.error == "off_target_window: blocked by another app's window")
-            #expect(msg.localNote == "Blocked by another window")
+            #expect(msg.localNote == "被另一个窗口挡住了")
         }
     }
 
@@ -883,7 +883,7 @@ import Testing
 
     @Test func labelsMapToBuddyStates() {
         #expect(BuddyState(label: "Listening") == .listening)
-        #expect(BuddyState(label: "Waiting for you") == .waiting)
+        #expect(BuddyState(label: "等待你的确认") == .waiting)
         #expect(BuddyState(label: "Paused") == .paused)
         #expect(BuddyState(label: "whatever") == .idle)
     }

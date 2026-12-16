@@ -336,7 +336,7 @@ struct PopoverView: View {
 
     var recent: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SectionHeader(text: "Recent", trailing: AnyView(Button("查看全部", action: openHistory).buttonStyle(LinkButton())))
+            SectionHeader(text: "最近", trailing: AnyView(Button("查看全部", action: openHistory).buttonStyle(LinkButton())))
             if state.recent.isEmpty {
                 Text("还没有内容。在上方提出一个请求吧。").font(T.callout).foregroundStyle(P.ink2).frame(height: 26)
             }
